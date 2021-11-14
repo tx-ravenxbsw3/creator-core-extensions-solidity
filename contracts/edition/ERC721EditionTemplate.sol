@@ -11,7 +11,7 @@ import "@openzeppelin/contracts/utils/StorageSlot.sol";
 
 contract ERC721EditionTemplate is Proxy {
     
-    constructor(address editionImplementation, address creator) payable {
+    constructor(address editionImplementation, address creator) {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
 
         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = editionImplementation;

@@ -3,53 +3,51 @@ const truffleAssert = require('truffle-assertions');
 const ERC721Creator = artifacts.require('MockERC721Creator');
 const ERC721FrozenMetadata = artifacts.require("ERC721FrozenMetadata");
 
-contract('Manifold Frozen Metadata', function ([creator, ...accounts]) {
+contract('Manifold Frozen Metadata', function ([minter, ...accounts]) {
   const name = 'Token';
   const symbol = 'NFT';
-  const minter = creator;
   const [
+    deployer,
     owner,
-    another1,
-    another2,
-    another3,
+    another,
     anyone,
     ] = accounts;
 
   describe('Manifold Frozen Metadata', function() {
-    var creator1;
+    var creator;
     var extension;
 
     beforeEach(async function () {
-      creator1 = await ERC721Creator.new('c1', 'c1', {from:another1});
+      creator = await ERC721Creator.new('c1', 'c1', {from:owner});
       
-      extension = await ERC721FrozenMetadata.new({from:owner});
+      extension = await ERC721FrozenMetadata.new({from:deployer});
       
-      await creator1.registerExtension(extension.address, "", {from:another1});
+      await creator.registerExtension(extension.address, "", {from:owner});
     });
 
     it('access test', async function () {
-      await truffleAssert.reverts(extension.mintToken(creator1.address, another2, "", {from:owner}), "Must be owner or admin of creator contract");
+      await truffleAssert.reverts(extension.mintToken(creator.address, another, "", {from:deployer}), "Must be owner or admin of creator contract");
     });
 
     it('mintToken blank URI test', async function () {
-      await truffleAssert.reverts(extension.mintToken(creator1.address, another1, "", {from:another1}), "Cannot mint blank string");
+      await truffleAssert.reverts(extension.mintToken(creator.address, owner, "", {from:owner}), "Cannot mint blank string");
     });
 
     it('mintToken test', async function () {
-      await extension.mintToken(creator1.address, another2, "{hey:hey}", {from:another1})
-      assert.equal(await creator1.balanceOf(another2), 1)
-      assert.equal(await creator1.tokenURI(1), "{hey:hey}")
+      await extension.mintToken(creator.address, another, "{hey:hey}", {from:owner})
+      assert.equal(await creator.balanceOf(another), 1)
+      assert.equal(await creator.tokenURI(1), "{hey:hey}")
     });
 
     it('cannot update URI test', async function () {
-      await extension.mintToken(creator1.address, another2, "{hey:hey}", {from:another1})
-      assert.equal(await creator1.balanceOf(another2), 1)
-      assert.equal(await creator1.tokenURI(1), "{hey:hey}")
+      await extension.mintToken(creator.address, another, "{hey:hey}", {from:owner})
+      assert.equal(await creator.balanceOf(another), 1)
+      assert.equal(await creator.tokenURI(1), "{hey:hey}")
 
       // Only extension itself is allowed to update tokenURI extension
       // And no code is written in the extension to do so. Effectively,
       // this freezes the token.
-      await truffleAssert.reverts(creator1.setTokenURIExtension(1, "{hey2:hey2}", {from:another1}), "Must be registered extension");
+      await truffleAssert.reverts(creator.setTokenURIExtension(1, "{hey2:hey2}", {from:owner}), "Must be registered extension");
     });
 
   });

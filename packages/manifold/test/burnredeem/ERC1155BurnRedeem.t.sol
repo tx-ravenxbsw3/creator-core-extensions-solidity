@@ -28,6 +28,7 @@ contract ManifoldERC1155BurnRedeemTest is Test {
     address public anyone1 = 0x80AAC46bbd3C2FcE33681541a52CacBEd14bF425;
     address public anyone2 = 0x5174cD462b60c536eb51D4ceC1D561D3Ea31004F;
 
+
     address public zeroAddress = address(0);
     address public deadAddress = 0x000000000000000000000000000000000000dEaD;
 
@@ -551,7 +552,7 @@ contract ManifoldERC1155BurnRedeemTest is Test {
         vm.prank(anyone2);
         vm.expectRevert("AdminControl: Must be owner or admin");
         burnRedeem.withdraw(payable(anyone2), burnFee*10);
-
+        
         vm.prank(burnRedeemOwner);
         vm.expectRevert();
         burnRedeem.withdraw(payable(owner), burnFee*11);
